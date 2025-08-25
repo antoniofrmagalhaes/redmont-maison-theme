@@ -6,18 +6,35 @@
       "type": "announcement-bar",
       "blocks": {
         "announcement-bar-0": {
-          "type": "announcement",
+          "type": "text",
           "settings": {
-            "text": "Welcome to our store",
-            "text_alignment": "center",
-            "color_scheme": "scheme-1",
-            "link": ""
+            "text": "BEM-VINDO À NOSSA LOJA!"
+          }
+        },
+        "announcement-bar-1": {
+          "type": "link_text",
+          "settings": {
+            "text": "FRETE GRÁTIS ACIMA DE R$100",
+            "url": ""
+          }
+        },
+        "announcement-bar-2": {
+          "type": "text",
+          "settings": {
+            "text": "12X SEM JUROS"
           }
         }
       },
       "block_order": [
-        "announcement-bar-0"
-      ]
+        "announcement-bar-0",
+        "announcement-bar-1",
+        "announcement-bar-2"
+      ],
+      "settings": {
+        "background_color": "#111111",
+        "height": "medium",
+        "text_color": "#FFFFFF"
+      }
     },
     "header": {
       "type": "header",
