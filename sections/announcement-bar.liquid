@@ -14,7 +14,7 @@
     class="custom-announcement-bar"
     role="region"
     aria-label="Announcement bar"
-    style="--bg: {{ section.settings.background_color }}; --fg: {{ section.settings.text_color }}; --h: {{ height_px }}px; --nav: {{ section.settings.navigation_button_color | default: section.settings.text_color }};"
+    style="--bg: {{ section.settings.background_color }}; --fg: {{ section.settings.text_color }}; --h: {{ height_px }}px; --nav: {{ section.settings.navigation_button_color | default: section.settings.text_color }}; --fw: {{ section.settings.font_weight }}; --fs: {{ section.settings.font_size }};"
     data-announcement
     data-id="{{ section.id }}"
     data-interval="{{ section.settings.rotation_interval | default: 3 | times: 1000 }}"
@@ -113,15 +113,20 @@
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+      pointer-events: none;
+      z-index: 0;
+      position: relative;
     }
 
     .annc-slide.is-active {
       opacity: 1;
+      pointer-events: auto;
+      z-index: 1;
     }
 
     .annc-text {
-      font-size: 0.9rem;
-      font-weight: 600;
+      font-size: var(--fs);
+      font-weight: var(--fw);
       color: var(--fg);
       text-decoration: none;
     }
@@ -297,6 +302,29 @@
       "max": 15,
       "step": 1,
       "default": 3
+    },
+    {
+      "type": "select",
+      "id": "font_weight",
+      "label": "Espessura do texto",
+      "default": "500",
+      "options": [
+        { "value": "300", "label": "Thin" },
+        { "value": "500", "label": "Medium" },
+        { "value": "700", "label": "Bold" }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "font_size",
+      "label": "Tamanho do texto",
+      "default": "16px",
+      "options": [
+        { "value": "12px", "label": "XS" },
+        { "value": "14px", "label": "SM" },
+        { "value": "16px", "label": "MD" },
+        { "value": "20px", "label": "LG" }
+      ]
     }
   ],
   "blocks": [
