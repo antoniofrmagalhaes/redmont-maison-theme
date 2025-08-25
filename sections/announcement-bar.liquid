@@ -113,15 +113,10 @@
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-      pointer-events: none;
-      z-index: 0;
-      position: relative;
     }
 
     .annc-slide.is-active {
       opacity: 1;
-      pointer-events: auto;
-      z-index: 1;
     }
 
     .annc-text {
@@ -129,10 +124,11 @@
       font-weight: var(--fw);
       color: var(--fg);
       text-decoration: none;
+      letter-spacing: -0.01em;
     }
 
     .annc-link:hover {
-      text-decoration: underline;
+      text-decoration: none;
     }
   </style>
 
