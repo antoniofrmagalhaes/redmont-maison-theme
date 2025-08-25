@@ -17,6 +17,7 @@
     style="--bg: {{ section.settings.background_color }}; --fg: {{ section.settings.text_color }}; --h: {{ height_px }}px; --nav: {{ section.settings.navigation_button_color | default: section.settings.text_color }};"
     data-announcement
     data-id="{{ section.id }}"
+    data-interval="{{ section.settings.rotation_interval | default: 3 | times: 1000 }}"
   >
     <div class="annc-inner">
       <button class="annc-btn annc-btn--prev" type="button" aria-label="Anterior" data-prev hidden>
@@ -145,7 +146,7 @@
         if (!slides.length) return;
 
         let i = 0;
-        const DURATION = 5000;
+        const DURATION = parseInt(root.dataset.interval, 10) || 3000;
 
         function show(idx) {
           slides.forEach((s) => {
@@ -254,11 +255,12 @@
           if (root && root._anncTimer == null) {
             const slides = root.querySelectorAll('.annc-slide');
             if (slides.length > 1) {
+              const interval = parseInt(root.dataset.interval, 10) || 3000;
               root._anncTimer = setInterval(function () {
                 const ev = new Event('click');
                 const btn = root.querySelector('[data-next]');
                 btn && btn.dispatchEvent(ev);
-              }, 5000);
+              }, interval);
             }
           }
         }
@@ -286,7 +288,16 @@
       ]
     },
     { "type": "color", "id": "text_color", "label": "Text color", "default": "#FFFFFF" },
-    { "type": "color", "id": "navigation_button_color", "label": "Navigation button color", "default": "#FFFFFF" }
+    { "type": "color", "id": "navigation_button_color", "label": "Navigation button color", "default": "#FFFFFF" },
+    {
+      "type": "range",
+      "id": "rotation_interval",
+      "label": "Tempo de troca (s)",
+      "min": 1,
+      "max": 15,
+      "step": 1,
+      "default": 3
+    }
   ],
   "blocks": [
     {

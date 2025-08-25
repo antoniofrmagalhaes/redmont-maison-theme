@@ -33,7 +33,8 @@
       "settings": {
         "background_color": "#111111",
         "height": "medium",
-        "text_color": "#FFFFFF"
+        "text_color": "#FFFFFF",
+        "rotation_interval": 3
       }
     },
     "header": {
