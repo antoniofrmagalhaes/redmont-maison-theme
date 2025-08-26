@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Old Money</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: Arial, sans-serif; color: #0f0f0f; }
+    a { text-decoration: none; color: inherit; }
+
+    header { position: relative; z-index: 40; border-bottom: 1px solid rgba(0,0,0,.08); background: #fff; }
+    .header-inner {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 24px;
+      padding: 16px 24px;
+      max-width: 1300px;
+      width: 100%;
+      margin: 0 auto;
+    }
+    .header-left, .header-right { display: flex; align-items: center; gap: 24px; }
+    .header-left { justify-self: start; }
+    .header-center { justify-self: center; font-weight: 700; font-size: 18px; color: #1f4a48; letter-spacing: 2px; }
+    .header-right { justify-self: end; }
+    .menu { display: flex; gap: 24px; list-style: none; margin: 0; padding: 0; }
+    .menu > li { display: flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 700; color: #1f4a48; cursor: pointer; }
+    .menu > li .caret { font-size: 10px; transform: translateY(1px); }
+
+    .dropdown {
+      position: absolute;
+      top: 100%;
+      left: 0;
+      width: 100%;
+      display: none;
+      background: #fff;
+      border-top: 1px solid rgba(0,0,0,.08);
+      box-shadow: 0 6px 24px rgba(0,0,0,.06);
+    }
+    .dropdown.open { display: block; }
+    .dropdown-inner {
+      max-width: 1300px;
+      margin: 0 auto;
+      padding: 24px;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 24px;
+    }
+    .group { padding-right: 24px; }
+    .group + .group { border-left: 1px solid rgba(0,0,0,.12); padding-left: 24px; }
+    .group-title { color: #1f4a48; font-weight: 700; text-transform: uppercase; font-size: 14px; letter-spacing: .3px; margin-bottom: 14px; }
+    .link-list { display: grid; gap: 10px; }
+    .link-list a { color: #0f0f0f; font-size: 14px; }
+    .link-list a.upper { font-weight: 700; text-transform: uppercase; }
+    .shop-all { margin-top: 16px; font-weight: 700; text-transform: uppercase; color: #0f0f0f; font-size: 14px; }
+
+    .right-item { font-size: 14px; color: #1f4a48; font-weight: 700; display: flex; align-items: center; gap: 6px; }
+    .icon { font-size: 16px; }
+
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,.25);
+      display: none;
+      z-index: 30;
+    }
+    .overlay.show { display: block; }
+
+    main { padding: 40px 24px; max-width: 1300px; margin: 0 auto; }
+  </style>
+</head>
+<body>
+  <header id="site-header">
+    <div class="header-inner">
+      <div class="header-left">
+        <ul class="menu">
+          <li data-key="men"><span>SHOP MEN</span><span class="caret">▼</span></li>
+          <li data-key="women"><span>SHOP WOMEN</span><span class="caret">▼</span></li>
+          <li data-key="support"><span>SUPPORT</span><span class="caret">▼</span></li>
+        </ul>
+      </div>
+      <div class="header-center">OLD MONEY</div>
+      <div class="header-right">
+        <div class="right-item">🇺🇸 <span>USD $</span> <span class="caret">▼</span></div>
+        <div class="right-item">English <span class="caret">▼</span></div>
+        <div class="icon">🔍</div>
+        <div class="icon">👜</div>
+      </div>
+    </div>
+
+    <div id="dropdown" class="dropdown">
+      <div class="dropdown-inner" id="dropdown-content"></div>
+    </div>
+  </header>
+
+  <div id="overlay" class="overlay"></div>
+
+  <main>
+    <p>Conteúdo de exemplo para testar o overlay.</p>
+    <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Donec vitae mi ac nunc pretium lobortis. Integer nec nunc at justo malesuada posuere. Vivamus consequat arcu non nisl cursus, a sagittis dui aliquet. Sed faucibus lacinia augue vitae pulvinar.</p>
+    <p style="height: 1200px;"></p>
+  </main>
+
+  <script>
+    const menuPrincipal = {
+      men: [
+        {
+          title: "NEW: OUTFIT BOX",
+          links: [
+            { label: "BESTSELLLERS", upper: true },
+            { label: "Shop the look", upper: true },
+            { label: "Old Money Linen™", upper: true },
+            { label: "Old Money Polos™", upper: true },
+            { label: "Old Money Watches™", upper: true },
+            { label: "Winter Collection 25", upper: true }
+          ],
+          shopAll: true
+        },
+        {
+          title: "SPRING & SUMMER '25",
+          links: [
+            { label: "Cape Town Linen Shirt" },
+            { label: "Zanzibar Linen Pantalon" },
+            { label: "Bari Sailor Polo" },
+            { label: "Premium Ribbed Polo" },
+            { label: "Old Money Sunglasses" }
+          ],
+          shopAll: true
+        },
+        {
+          title: "TOPS",
+          links: [
+            { label: "Verbier half sweater" },
+            { label: "Cashmere Zip Up" },
+            { label: "Bari Sailor Polo" },
+            { label: "Cape Town Linen Shirt" }
+          ],
+          shopAll: true
+        },
+        {
+          title: "BOTTOMS & SHOES",
+          links: [
+            { label: "Old money Suede Loafers" },
+            { label: "Old Money Premium Suede Loafers" },
+            { label: "High Suede Loafers" },
+            { label: "Porto chino pants" },
+            { label: "Augusto Stretchy Pantalon" },
+            { label: "Ribbed Cotton Pantalon" }
+          ],
+          shopAll: true
+        },
+        {
+          title: "ACCESSORIES",
+          links: [
+            { label: "Old Money Sunglasses" },
+            { label: "Lugano Classic Watch" },
+            { label: "Geneva Classic Watch" },
+            { label: "Miami Sunglasses" }
+          ],
+          shopAll: true
+        }
+      ],
+      women: [
+        {
+          title: "HIGHLIGHTS",
+          links: [
+            { label: "New Arrivals", upper: true },
+            { label: "Bestsellers", upper: true },
+            { label: "Capsule Wardrobe", upper: true }
+          ],
+          shopAll: true
+        },
+        {
+          title: "CLOTHING",
+          links: [
+            { label: "Silk blouse" },
+            { label: "Linen dress" },
+            { label: "Cashmere cardigan" }
+          ],
+          shopAll: true
+        },
+        {
+          title: "SHOES",
+          links: [
+            { label: "Suede loafers" },
+            { label: "Ballet flats" }
+          ],
+          shopAll: true
+        },
+        {
+          title: "ACCESSORIES",
+          links: [
+            { label: "Sunglasses" },
+            { label: "Classic Watch" }
+          ],
+          shopAll: true
+        },
+        {
+          title: "COLLECTIONS",
+          links: [
+            { label: "Summer 25", upper: true },
+            { label: "Winter 25", upper: true }
+          ],
+          shopAll: true
+        }
+      ],
+      support: [
+        {
+          title: "HELP CENTER",
+          links: [
+            { label: "Shipping & Delivery", upper: true },
+            { label: "Returns & Exchanges", upper: true },
+            { label: "Size Guide", upper: true }
+          ],
+          shopAll: false
+        },
+        {
+          title: "CONTACT",
+          links: [
+            { label: "Chat" },
+            { label: "Email" },
+            { label: "WhatsApp" }
+          ],
+          shopAll: false
+        }
+      ]
+    };
+
+    const header = document.getElementById('site-header');
+    const dropdown = document.getElementById('dropdown');
+    const dropdownContent = document.getElementById('dropdown-content');
+    const overlay = document.getElementById('overlay');
+
+    function renderDropdown(key) {
+      const groups = menuPrincipal[key] || [];
+      dropdownContent.innerHTML = groups.map(group => {
+        const links = (group.links || [])
+          .map(l => `<a href="#" class="${l.upper ? 'upper' : ''}">${l.label}</a>`)
+          .join('');
+        return `
+          <div class="group">
+            <div class="group-title">${group.title}</div>
+            <div class="link-list">${links}</div>
+            ${group.shopAll ? `<div class="shop-all">Shop All</div>` : ``}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openDropdown(key) {
+      renderDropdown(key);
+      dropdown.classList.add('open');
+      overlay.classList.add('show');
+    }
+
+    function closeDropdown() {
+      dropdown.classList.remove('open');
+      overlay.classList.remove('show');
+    }
+
+    document.querySelectorAll('.menu > li').forEach(li => {
+      li.addEventListener('click', e => {
+        const key = li.getAttribute('data-key');
+        const isOpen = dropdown.classList.contains('open');
+        const currentKey = dropdown.getAttribute('data-key');
+        if (!isOpen || currentKey !== key) {
+          dropdown.setAttribute('data-key', key);
+          openDropdown(key);
+        } else {
+          closeDropdown();
+        }
+      });
+    });
+
+    overlay.addEventListener('click', closeDropdown);
+
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') closeDropdown();
+    });
+
+    document.addEventListener('click', e => {
+      const withinHeader = header.contains(e.target);
+      const withinDropdown = dropdown.contains(e.target);
+      const clickedMenuItem = e.target.closest('.menu > li');
+      if (!withinHeader && !withinDropdown && !clickedMenuItem) {
+        closeDropdown();
+      }
+    });
+  </script>
+</body>
+</html>
