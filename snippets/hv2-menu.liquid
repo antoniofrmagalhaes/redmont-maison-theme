@@ -1,0 +1,58 @@
+{% comment %}snippets/hv2-menu.liquid{% endcomment %}
+<nav class="hv2-left" aria-label="Primary">
+  {% if section.settings.menu != blank %}
+    <ul class="hv2-menu" role="list">
+      {% for top in section.settings.menu.links %}
+        {% assign has_children = top.links.size | plus: 0 %}
+        <li
+          class="hv2-item{% if has_children > 0 %} has-children{% endif %}"
+          {% if has_children > 0 %}
+            aria-expanded="false"
+          {% endif %}
+        >
+          <a class="hv2-menu-link" href="{{ top.url }}">{{ top.title }}</a>
+          {% if has_children > 0 %}
+            <button
+              class="hv2-chevron"
+              type="button"
+              aria-label="Abrir {{ top.title }}"
+              aria-controls="hv2-panel-{{ forloop.index }}"
+            >
+              <svg viewBox="0 0 20 20" aria-hidden="true">
+                <path d="M5.23 7.21a.75.75 0 0 1 1.06.02L10 10.17l3.71-2.94a.75.75 0 1 1 .94 1.17l-4.22 3.34a.75.75 0 0 1-.94 0L5.21 8.4a.75.75 0 0 1 .02-1.19z"/>
+              </svg>
+            </button>
+            <div class="hv2-panel" id="hv2-panel-{{ forloop.index }}" hidden>
+              <div class="hv2-panel-inner">
+                <div class="hv2-columns">
+                  {% for col in top.links %}
+                    {% assign col_children = col.links.size | plus: 0 %}
+                    <div class="hv2-col">
+                      <a class="hv2-col-title" href="{{ col.url }}">{{ col.title }}</a>
+                      {% if col_children > 0 %}
+                        <ul class="hv2-col-list" role="list">
+                          {% for item in col.links %}
+                            {% assign up_label = item.title | upcase %}
+                            {% assign is_upper = false %}
+                            {% if item.title == up_label %}
+                              {% assign is_upper = true %}
+                            {% endif %}
+                            <li>
+                              <a class="{% if is_upper %}upper{% endif %}" href="{{ item.url }}">
+                                {{- item.title -}}
+                              </a>
+                            </li>
+                          {% endfor %}
+                        </ul>
+                      {% endif %}
+                    </div>
+                  {% endfor %}
+                </div>
+              </div>
+            </div>
+          {% endif %}
+        </li>
+      {% endfor %}
+    </ul>
+  {% endif %}
+</nav>
