@@ -69,7 +69,10 @@
         "menu": "main-menu",
         "logo": "shopify://shop_images/redmont-logo-preto.png",
         "logo_width": 160,
-        "logo_height": 90
+        "logo_height": 90,
+        "weight_menu_links": "700",
+        "weight_col_titles": "700",
+        "weight_col_items": "500"
       }
     }
   },
