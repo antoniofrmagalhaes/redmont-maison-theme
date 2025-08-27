@@ -1,0 +1,386 @@
+{% comment %}
+  hv2-search.liquid — painel e lista (stack) dos resultados de busca com abas dinâmicas
+  Inclua no Header v2 com: {% render 'hv2-search' %}
+{% endcomment %}
+
+<style>
+  /* ---------- Abas ---------- */
+  .hv2-tabs {
+    margin-top: 18px;
+  }
+  .hv2-tablist {
+    display: flex;
+    gap: 24px;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+  }
+  .hv2-tab {
+    background: transparent;
+    border: 0;
+    padding: 0 0 12px 0;
+    font: 600 14px/1.2 system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial;
+    letter-spacing: 0.04em;
+    cursor: pointer;
+    opacity: 0.6;
+    position: relative;
+  }
+  .hv2-tab.is-active {
+    opacity: 1;
+  }
+  .hv2-tab.is-active:after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -1px;
+    height: 2px;
+    background: #111;
+  }
+
+  .hv2-tabpanel {
+    display: none;
+    padding-top: 16px;
+  }
+  .hv2-tabpanel.is-active {
+    display: block;
+  }
+
+  /* ---------- Listas genéricas ---------- */
+  .hv2-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 16px;
+  }
+  .hv2-empty {
+    font-size: 14px;
+    color: #666;
+  }
+
+  /* ---------- Produtos (stack) ---------- */
+  .hv2-prod {
+    display: grid;
+    grid-template-columns: 72px 1fr auto;
+    gap: 16px;
+    align-items: center;
+    text-decoration: none;
+    color: #111;
+  }
+  .hv2-prod:hover .hv2-prod-title {
+    text-decoration: underline;
+  }
+  .hv2-prod-img {
+    width: 72px;
+    height: 72px;
+    object-fit: cover;
+    border: 1px solid rgba(0, 0, 0, 0.08);
+  }
+  .hv2-prod-title {
+    font-weight: 600;
+  }
+  .hv2-price {
+    text-align: right;
+    font-weight: 700;
+  }
+  .hv2-compare {
+    display: block;
+    font-size: 12px;
+    color: #888;
+    text-decoration: line-through;
+  }
+
+  /* ---------- Links simples ---------- */
+  .hv2-link {
+    display: block;
+    text-decoration: none;
+    color: #111;
+    padding: 2px 0;
+  }
+  .hv2-link:hover {
+    text-decoration: underline;
+  }
+
+  /* ---------- Estrutura do painel ---------- */
+  .hv2-search-results {
+    margin-top: 18px;
+  }
+</style>
+
+<div class="hv2-panel" id="hv2-search-panel" hidden>
+  <div class="hv2-panel-inner">
+    <div class="hv2-search-head">
+      <input id="hv2-search-input" class="hv2-search-input" type="text" placeholder="Search for..." aria-label="Search">
+      <button id="hv2-search-close" class="hv2-search-close" type="button" aria-label="Close">×</button>
+    </div>
+    <div class="hv2-search-underline"></div>
+    <div id="hv2-search-empty" class="hv2-search-hint">Type and press Enter.</div>
+
+    <!-- O JS insere as abas aqui dentro -->
+    <div id="hv2-search-results" class="hv2-search-results"></div>
+
+    <div id="hv2-search-fallback" class="hv2-search-hint" hidden></div>
+  </div>
+</div>
+
+<script>
+  (function () {
+    /* ---------- Helpers ---------- */
+    function debounce(fn, wait) {
+      let t;
+      return function (...a) {
+        clearTimeout(t);
+        t = setTimeout(() => fn.apply(this, a), wait);
+      };
+    }
+    function escapeHtml(s) {
+      return String(s || '').replace(
+        /[&<>"']/g,
+        (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m])
+      );
+    }
+    function money(cents) {
+      const cur = (window.Shopify && Shopify.currency && Shopify.currency.active) || '{{ shop.currency }}' || 'BRL';
+      const n = Number(cents || 0) / 100;
+      try {
+        return n.toLocaleString(undefined, { style: 'currency', currency: cur });
+      } catch (e) {
+        return 'R$ ' + n.toFixed(2).replace('.', ',');
+      }
+    }
+    function pickImg(it) {
+      return it?.image?.url || it?.featured_image?.url || (it?.images && it.images[0]?.url) || '';
+    }
+
+    /* ---------- Referências ---------- */
+    const header = document.querySelector('.header-v2');
+    if (!header) return;
+
+    const panel = header.querySelector('#hv2-search-panel');
+    const trigger = header.querySelector('.hv2-search-trigger');
+    const input = header.querySelector('#hv2-search-input');
+    const closeBtn = header.querySelector('#hv2-search-close');
+    const results = header.querySelector('#hv2-search-results');
+    const hint = header.querySelector('#hv2-search-empty');
+    const fallback = header.querySelector('#hv2-search-fallback');
+    const overlay = document.getElementById('hv2-overlay');
+    const searchUrl = header.getAttribute('data-search-url') || '/search';
+
+    let abort = null;
+    let cache = {};
+    const debounced = debounce(onType, 250);
+
+    /* ---------- Abertura/fechamento ---------- */
+    function open() {
+      panel.hidden = false;
+      requestAnimationFrame(() => panel.classList.add('is-open'));
+      overlay && overlay.classList.add('show');
+      input && input.focus();
+      hint.textContent = 'Type at least 3 characters.';
+    }
+    function close() {
+      panel.classList.remove('is-open');
+      panel.addEventListener('transitionend', function end(e) {
+        if (e.propertyName === 'opacity') {
+          panel.hidden = true;
+          panel.removeEventListener('transitionend', end);
+        }
+      });
+      overlay && overlay.classList.remove('show');
+      results.innerHTML = '';
+      if (abort) abort.abort();
+      abort = null;
+      input.value = '';
+      hint.textContent = 'Type and press Enter.';
+      fallback.hidden = true;
+      fallback.textContent = '';
+    }
+
+    /* ---------- Digitando ---------- */
+    function onType() {
+      const q = (input.value || '').trim();
+      if (q.length < 3) {
+        hint.textContent = 'Type at least 3 characters.';
+        results.innerHTML = '';
+        if (abort) abort.abort();
+        abort = null;
+        fallback.hidden = false;
+        fallback.textContent = `Search for “${q}”`;
+        return;
+      }
+      hint.textContent = '';
+      run(q);
+    }
+
+    /* ---------- Fetch para /search/suggest.json ---------- */
+    async function run(term) {
+      const key = term.toLowerCase();
+      if (cache[key]) {
+        render(term, cache[key]);
+        return;
+      }
+      if (abort) abort.abort();
+      abort = new AbortController();
+
+      const p = new URLSearchParams({ q: term });
+      p.set('resources[type]', 'product,page,collection,article');
+      p.set('resources[limit]', '5');
+
+      try {
+        const r = await fetch(`${searchUrl}/suggest.json?${p.toString()}`, {
+          signal: abort.signal,
+          headers: { Accept: 'application/json' },
+        });
+        if (!r.ok) throw new Error('suggest failed');
+        const data = await r.json();
+        cache[key] = data;
+        render(term, data);
+      } catch (e) {
+        if (e.name !== 'AbortError') hint.textContent = 'Error searching.';
+      }
+    }
+
+    /* ---------- Render com abas dinâmicas ---------- */
+    function render(term, payload) {
+      const res = (payload && payload.resources && payload.resources.results) || {};
+      const arr = (x) => (Array.isArray(x) ? x : []);
+
+      const groups = [];
+
+      /* Produtos (com imagem e preço) */
+      const products = arr(res.products);
+      if (products.length) {
+        const html = `
+          <ul class="hv2-list">
+            ${products
+              .map((p) => {
+                const url = p.url || p.online_store_url || p.path || '#';
+                const title = p.title || p.name || '';
+                const img = pickImg(p);
+                const price = p.price_min ?? p.price ?? 0;
+                const cmp = p.compare_at_price_min ?? p.compare_at_price ?? 0;
+                return `
+                <li>
+                  <a class="hv2-prod" href="${url}">
+                    <img class="hv2-prod-img" src="${img}" alt="">
+                    <div class="hv2-prod-meta">
+                      <span class="hv2-prod-title">${escapeHtml(title)}</span>
+                    </div>
+                    <div class="hv2-price">
+                      ${cmp && cmp > price ? `<span class="hv2-compare">${money(cmp)}</span>` : ``}
+                      <span>${money(price)}</span>
+                    </div>
+                  </a>
+                </li>`;
+              })
+              .join('')}
+          </ul>`;
+        groups.push({ key: 'products', label: 'PRODUCTS', html });
+      }
+
+      /* Outras categorias (simples links) */
+      const simpleGroups = {
+        suggestions: arr(res.queries).length ? arr(res.queries) : arr(res.pages),
+        pages: arr(res.pages),
+        collections: arr(res.collections),
+        articles: arr(res.articles),
+      };
+      for (const [key, items] of Object.entries(simpleGroups)) {
+        if (items.length) {
+          const html = `
+            <ul class="hv2-list">
+              ${items
+                .map((it) => {
+                  const url =
+                    it.url ||
+                    it.online_store_url ||
+                    it.path ||
+                    (it.query ? `${searchUrl}?q=${encodeURIComponent(it.query)}` : '#');
+                  const label = it.title || it.name || it.query || it.text || '';
+                  return `<li><a class="hv2-link" href="${url}">${escapeHtml(label)}</a></li>`;
+                })
+                .join('')}
+            </ul>`;
+          groups.push({ key, label: key.toUpperCase(), html });
+        }
+      }
+
+      /* Montar abas dinamicamente */
+      if (!groups.length) {
+        results.innerHTML = '<div class="hv2-empty">No results.</div>';
+        return;
+      }
+
+      const tabBtns = groups
+        .map(
+          (g, i) =>
+            `<button class="hv2-tab ${i === 0 ? 'is-active' : ''}" role="tab" aria-selected="${i === 0}" data-tab="${
+              g.key
+            }">${g.label}</button>`
+        )
+        .join('');
+
+      const panels = groups
+        .map(
+          (g, i) =>
+            `<div id="hv2-tab-${g.key}" class="hv2-tabpanel ${i === 0 ? 'is-active' : ''}" role="tabpanel">${
+              g.html
+            }</div>`
+        )
+        .join('');
+
+      results.innerHTML = `
+        <div class="hv2-tabs">
+          <div class="hv2-tablist" role="tablist">${tabBtns}</div>
+          ${panels}
+        </div>`;
+
+      bindTabs(results);
+    }
+
+    /* ---------- Comportamento das abas ---------- */
+    function bindTabs(root) {
+      const tabs = Array.from(root.querySelectorAll('.hv2-tab'));
+      const show = (name) => {
+        tabs.forEach((t) => {
+          const active = t.dataset.tab === name;
+          t.classList.toggle('is-active', active);
+          t.setAttribute('aria-selected', active ? 'true' : 'false');
+        });
+        root.querySelectorAll('.hv2-tabpanel').forEach((p) => {
+          p.classList.toggle('is-active', p.id === `hv2-tab-${name}`);
+        });
+      };
+      tabs.forEach((t) => t.addEventListener('click', () => show(t.dataset.tab)));
+      tabs.forEach((t, i) =>
+        t.addEventListener('keydown', (e) => {
+          const dir = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+          if (!dir) return;
+          e.preventDefault();
+          const next = tabs[(i + dir + tabs.length) % tabs.length];
+          next.focus();
+          next.click();
+        })
+      );
+    }
+
+    /* ---------- Listeners gerais ---------- */
+    trigger && trigger.addEventListener('click', open);
+    closeBtn && closeBtn.addEventListener('click', close);
+
+    document.addEventListener('click', (e) => {
+      if (!panel.hidden && !panel.contains(e.target) && !e.target.closest('.hv2-search-trigger')) close();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') close();
+      if (e.key === 'Enter' && document.activeElement === input) {
+        const q = input.value.trim();
+        if (q) {
+          const ps = new URLSearchParams({ q });
+          ps.set('options[prefix]', 'last');
+          window.location.href = `${searchUrl}?${ps.toString()}`;
+        }
+      }
+    });
+    input && input.addEventListener('input', debounced);
+  })();
+</script>
