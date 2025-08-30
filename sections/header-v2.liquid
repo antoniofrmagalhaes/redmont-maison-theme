@@ -1,5 +1,7 @@
 {{ 'header-v2.css' | asset_url | stylesheet_tag }}
+{{ 'cart-v2.css' | asset_url | stylesheet_tag }}
 <script src="{{ 'header-v2.js' | asset_url }}" defer></script>
+<script src="{{ 'cart-v2.js' | asset_url }}" defer></script>
 
 <div
   class="header-v2 {% unless section.settings.underline_menu_links %} no-ul-menu{% endunless %} {% unless section.settings.underline_col_titles %} no-ul-coltitle{% endunless %} {% unless section.settings.underline_col_items %} no-ul-colitem{% endunless %} {% if section.settings.opacity_anim_menu_links %} opacity-menu{% endif %} {% if section.settings.opacity_anim_col_titles %} opacity-coltitle{% endif %} {% if section.settings.opacity_anim_col_items %} opacity-colitem{% endif %} case-menu-{{ section.settings.case_menu_links }} case-coltitle-{{ section.settings.case_col_titles }} case-colitem-{{ section.settings.case_col_items }}"
@@ -9,6 +11,7 @@
 >
   <div class="hv2-inner">
     {% render 'hv2-menu' %}
+
     <div class="hv2-center">
       <a href="{{ routes.root_url }}" class="hv2-logo" aria-label="{{ shop.name }}">
         {% if section.settings.logo != blank %}
@@ -23,32 +26,44 @@
         {% endif %}
       </a>
     </div>
+
     <div class="hv2-right">
       <button type="button" class="hv2-icon hv2-search-trigger" aria-label="{{ 'general.search.search' | t }}">
         <span class="svg-wrapper">{{ 'icon-search.svg' | inline_asset_content }}</span>
       </button>
-      <a
-        href="{{ routes.cart_url }}"
-        class="hv2-icon hv2-cart"
-        id="cart-icon-bubble"
+
+      <button
+        type="button"
+        class="hv2-icon hv2-cart-trigger"
+        id="CartIconBubble"
         aria-label="{{ 'templates.cart.cart' | t }}"
+        aria-expanded="false"
+        aria-controls="CartPanel"
       >
-        {% if cart == empty %}
-          <span class="svg-wrapper">{{ 'icon-cart-empty.svg' | inline_asset_content }}</span>
-        {% else %}
-          <span class="svg-wrapper">{{ 'icon-cart.svg' | inline_asset_content }}</span>
+        <span class="svg-wrapper">
+          {%- if cart == empty -%}
+            {{- 'icon-cart-empty.svg' | inline_asset_content -}}
+          {%- else -%}
+            {{- 'icon-cart.svg' | inline_asset_content -}}
+          {%- endif -%}
+        </span>
+
+        {%- unless cart == empty -%}
           <div class="cart-count-bubble">
-            {% if cart.item_count < 100 %}
+            {%- if cart.item_count < 100 -%}
               <span aria-hidden="true">{{ cart.item_count }}</span>
-            {% endif %}
-            <span class="visually-hidden">{{ 'sections.header.cart_count' | t: count: cart.item_count }}</span>
+            {%- endif -%}
+            <span class="visually-hidden">
+              {{- 'sections.header.cart_count' | t: count: cart.item_count -}}
+            </span>
           </div>
-        {% endif %}
-      </a>
+        {%- endunless -%}
+      </button>
     </div>
   </div>
 
   {% render 'hv2-search', placeholder: section.settings.search_placeholder, hint: section.settings.search_hint %}
+  {% render 'cart-v2' %}
 </div>
 <div class="hv2-overlay" id="hv2-overlay"></div>
 

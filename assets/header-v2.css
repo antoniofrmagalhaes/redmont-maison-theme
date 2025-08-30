@@ -220,7 +220,7 @@
     display: block;
 }
 
-.header-v2 .hv2-cart .cart-count-bubble {
+.header-v2 .hv2-icon .cart-count-bubble {
     position     : absolute;
     top          : -6px;
     right        : -8px;
@@ -233,18 +233,6 @@
     font-size    : 12px;
     line-height  : 16px;
     text-align   : center;
-}
-
-.hv2-overlay {
-    position  : fixed;
-    inset     : 0;
-    background: rgba(0, 0, 0, .25);
-    display   : none;
-    z-index   : 45;
-}
-
-.hv2-overlay.show {
-    display: block;
 }
 
 .header-v2 .hv2-menu-link::after,
@@ -372,7 +360,6 @@
     margin-top   : 6px;
 }
 
-/* --- desligar underline quando marcado no editor --- */
 .header-v2.no-ul-menu .hv2-menu-link::after {
     content: none;
 }
@@ -397,8 +384,6 @@
     padding-bottom: 0;
 }
 
-/* --- transformações de caixa vindas do schema (case-*) --- */
-/* menu (links do topo) */
 .header-v2.case-menu-uppercase .hv2-menu-link {
     text-transform: uppercase;
 }
@@ -415,7 +400,6 @@
     text-transform: none;
 }
 
-/* títulos das colunas (nível 2) */
 .header-v2.case-coltitle-uppercase .hv2-col-title {
     text-transform: uppercase;
 }
@@ -432,7 +416,6 @@
     text-transform: none;
 }
 
-/* itens das colunas (nível 3) */
 .header-v2.case-colitem-uppercase .hv2-col-list a {
     text-transform: uppercase;
 }

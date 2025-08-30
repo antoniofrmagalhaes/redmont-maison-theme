@@ -79,6 +79,20 @@
     });
 
     const searchPanel = document.getElementById('hv2-search-panel');
+    function closeSearchPanel() {
+      if (!searchPanel) return;
+      if (searchPanel.hidden || !searchPanel.classList.contains('is-open')) return;
+      searchPanel.classList.remove('is-open');
+      const onEnd = (e) => {
+        if (e.propertyName === 'opacity') {
+          searchPanel.hidden = true;
+          searchPanel.removeEventListener('transitionend', onEnd);
+        }
+      };
+      searchPanel.addEventListener('transitionend', onEnd);
+      window.HV2Overlay.hide('search');
+    }
+
     if (searchPanel) {
       const sync = () => {
         const active = !searchPanel.hidden && searchPanel.classList.contains('is-open');
@@ -99,6 +113,63 @@
       }
     }
     document.addEventListener('keydown', blockEnter, true);
+
+    // Cart handling
+    const cartPanel = document.getElementById('CartPanel');
+    const cartTrigger = document.getElementById('CartIconBubble');
+
+    function openCart() {
+      if (!cartPanel || !cartTrigger) return;
+
+      // Close other open panels
+      if (window.HV2?.closeMenu) window.HV2.closeMenu();
+      if (window.HV2?.closeSearch) window.HV2.closeSearch();
+
+      // Primeiro torna visível, depois anima
+      requestAnimationFrame(() => {
+        cartPanel.classList.add('is-open');
+        cartTrigger.setAttribute('aria-expanded', 'true');
+        window.HV2Overlay?.show('cart');
+      });
+    }
+
+    function closeCart() {
+      if (!cartPanel || !cartTrigger) return;
+      if (!cartPanel.classList.contains('is-open')) return;
+
+      cartPanel.classList.remove('is-open');
+      cartTrigger.setAttribute('aria-expanded', 'false');
+      window.HV2Overlay?.hide('cart');
+    }
+
+    if (cartTrigger) {
+      cartTrigger.addEventListener('click', (e) => {
+        e.preventDefault();
+        cartPanel.classList.contains('is-open') ? closeCart() : openCart();
+      });
+    }
+
+    // Add to global object
+    window.HV2 = window.HV2 || {};
+    window.HV2.closeCart = closeCart;
+    window.HV2.closeMenu = closeOpen;
+    window.HV2.closeSearch = closeSearchPanel;
+
+    // Close cart on ESC and outside click
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeCart();
+        closeOpen();
+        closeSearchPanel();
+      }
+    });
+
+    document.addEventListener('click', (e) => {
+      if (cartPanel && !cartPanel.hidden && !cartPanel.contains(e.target) && !cartTrigger.contains(e.target)) {
+        closeCart();
+      }
+      if (openItem && !header.contains(e.target)) closeOpen();
+    });
   }
 
   if (document.readyState === 'loading') {
