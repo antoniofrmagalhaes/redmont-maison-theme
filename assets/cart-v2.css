@@ -40,7 +40,7 @@
     /* Alterado para ficar abaixo do painel */
 }
 
-#hv2-overlay.is-active {
+#hv2-overlay.show {
     opacity       : 1;
     visibility    : visible;
     pointer-events: auto;
