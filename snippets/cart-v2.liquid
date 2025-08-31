@@ -1,30 +1,161 @@
-<div id="CartPanel" class="cartv2-panel" role="dialog" aria-modal="true" aria-labelledby="CartPanelTitle">
-  <div class="cartv2-inner">
-    <div class="cartv2-head">
-      <h2 id="CartPanelTitle" class="cartv2-title">Carrinho</h2>
-      <button type="button" class="cartv2-close" aria-label="Fechar" data-cartv2-close></button>
+<div id="cart-v2-panel" class="cart-v2-panel" role="dialog" aria-modal="true" aria-labelledby="cart-v2-panel-title">
+  <div class="cart-v2-inner">
+    <div class="cart-v2-head">
+      <h2 id="cart-v2-panel-title" class="cart-v2-title">YOUR CART</h2>
+      <button class="cart-v2-close" type="button" aria-label="Close cart" data-cart-close>×</button>
     </div>
-    <div class="cartv2-body">
-      <div class="cartv2-empty">
-        <div class="cartv2-icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24">
-            <path d="M7.4 20a1.4 1.4 0 1 0 0 2.8 1.4 1.4 0 0 0 0-2.8zm9.2 0a1.4 1.4 0 1 0 0 2.8 1.4 1.4 0 0 0 0-2.8zM3 2h2.2l2 10.4c.1.7.8 1.2 1.5 1.2h8.8a1.4 1.4 0 0 0 1.4-1.1l1.4-7.3H7.3"></path>
-          </svg>
+
+    {% assign eligible_free_shipping = true %}
+    <div
+      class="cart-v2-freebar"
+      {% if cart == empty %}
+        hidden
+      {% endif %}
+    >
+      <div class="cart-v2-freebar-msg">You are eligible for free shipping.</div>
+      <div class="cart-v2-freebar-track">
+        <div class="cart-v2-freebar-fill" style="witdth: 100%"></div>
+      </div>
+    </div>
+
+    <div class="cart-v2-body">
+      {% if cart == empty %}
+        <div class="cart-v2-empty">
+          <div class="cart-v2-empty-icon">
+            {{ 'icon-cart-empty.svg' | inline_asset_content }}
+          </div>
+          <p>Seu carrinho está vazio</p>
+          <a href="{{ routes.all_products_collection_url }}" class="cart-v2-btn ghost">Explorar produtos</a>
         </div>
-        <p class="cartv2-text">Seu carrinho está vazio</p>
-        <a href="{{ routes.all_products_collection_url }}" class="cartv2-btn">Explorar produtos</a>
-      </div>
-    </div>
-    <div class="cartv2-foot">
-      <div class="cartv2-sub">
-        <span>Subtotal</span>
-        <strong>R$ 0,00</strong>
-      </div>
-      <p class="cartv2-note">Frete e impostos calculados no checkout</p>
-      <div class="cartv2-actions">
-        <a href="{{ routes.cart_url }}" class="cartv2-btn cartv2-btn-outline" aria-disabled="true">Ver carrinho</a>
-        <a href="{{ routes.cart_url }}" class="cartv2-btn cartv2-btn-primary" aria-disabled="true">Finalizar</a>
-      </div>
+      {% else %}
+        <ul class="cart-v2-list" role="list">
+          {% for item in cart.items %}
+            <li class="cart-v2-item">
+              <a href="{{ item.url }}" class="cart-v2-thumb">
+                {% if item.image != blank %}
+                  {{
+                    item.image
+                    | image_url: width: 180
+                    | image_tag:
+                      widths: '90,120,160,180',
+                      sizes: '(max-width: 480px) 90px, 120px',
+                      alt: item.product.title,
+                      loading: 'lazy'
+                  }}
+                {% else %}
+                  <img
+                    src="https://placehold.co/180x180"
+                    alt="No image available"
+                    loading="lazy"
+                    width="180"
+                    height="180"
+                  >
+                {% endif %}
+              </a>
+              <div class="cart-v2-info">
+                <a href="{{ item.url }}" class="cart-v2-name">{{ item.product.title }}</a>
+                {% if item.variant.title != 'Default Title' %}
+                  <div class="cart-v2-variant">{{ item.variant.title }}</div>
+                {% endif %}
+                <div class="cart-v2-rating" aria-hidden="true">★★★★★ <span class="muted">(18)</span></div>
+                <div class="cart-v2-actions">
+                  <div class="cart-v2-qty" data-key="{{ item.key }}">
+                    <button class="qty-btn" data-action="decrement" type="button" aria-label="Diminuir">−</button>
+                    <input
+                      class="qty-input"
+                      type="number"
+                      inputmode="numeric"
+                      min="0"
+                      value="{{ item.quantity }}"
+                      aria-label="Quantidade"
+                    >
+                    <button class="qty-btn" data-action="increment" type="button" aria-label="Aumentar">+</button>
+                  </div>
+                  <button class="cart-v2-remove" data-action="remove" data-key="{{ item.key }}" type="button">
+                    Remove
+                  </button>
+                </div>
+              </div>
+              <div class="cart-v2-price">
+                {% if item.original_line_price > item.final_line_price %}
+                  <span class="cart-v2-line-compare">{{ item.original_line_price | money }}</span>
+                {% endif %}
+                <span class="cart-v2-line-price">{{ item.final_line_price | money }}</span>
+              </div>
+            </li>
+          {% endfor %}
+        </ul>
+
+        <div class="cart-v2-reco">
+          <div class="cart-v2-reco-head">
+            <span>PEOPLE ALSO BOUGHT</span>
+            <div class="cart-v2-reco-arrows" aria-hidden="true">
+              <button type="button" class="reco-arrow" disabled>‹</button>
+              <button type="button" class="reco-arrow" disabled>›</button>
+            </div>
+          </div>
+          <div class="cart-v2-reco-row">
+            <a class="reco-card" href="#">
+              <div class="reco-thumb"></div>
+              <div class="reco-stars">★★★★☆ <span class="reco-reviews">(3)</span></div>
+              <div class="reco-title">Old Money Sunglasses (Polarised)</div>
+              <div class="reco-prices">
+                <span class="reco-compare">R$ 249,00</span><span class="reco-price">R$ 138,00</span>
+              </div>
+              <button class="reco-add" type="button" aria-label="Add">🛍</button>
+            </a>
+            <a class="reco-card" href="#">
+              <div class="reco-thumb"></div>
+              <div class="reco-stars">★★★★☆ <span class="reco-reviews">(28)</span></div>
+              <div class="reco-title">Suede Driver Loafers</div>
+              <div class="reco-prices">
+                <span class="reco-compare">R$ 386,00</span><span class="reco-price">R$ 326,00</span>
+              </div>
+              <button class="reco-add" type="button" aria-label="Add">🛍</button>
+            </a>
+            <a class="reco-card" href="#">
+              <div class="reco-thumb"></div>
+              <div class="reco-stars">★★★★☆ <span class="reco-reviews">(19)</span></div>
+              <div class="reco-title">Lugano Classic Watch (Waterproof)</div>
+              <div class="reco-prices">
+                <span class="reco-compare">R$ 386,00</span><span class="reco-price">R$ 221,00</span>
+              </div>
+              <button class="reco-add" type="button" aria-label="Add">🛍</button>
+            </a>
+          </div>
+        </div>
+
+        {% assign compare_total = 0 %}
+        {% for item in cart.items %}
+          {% assign compare_total = compare_total | plus: item.original_line_price %}
+        {% endfor %}
+        {% assign save_amount = compare_total | minus: cart.total_price %}
+
+        <div class="cart-v2-summary">
+          <div class="cart-v2-summary-row">
+            <span class="muted">TOTAL</span>
+            <span class="cart-v2-total">{{ cart.total_price | money_with_currency }}</span>
+          </div>
+          <div class="cart-v2-summary-row">
+            <span class="muted">SAVE</span>
+            <span class="cart-v2-save">− {{ save_amount | money }}</span>
+          </div>
+          <div class="cart-v2-summary-row">
+            <span class="muted">SHIPPING TO BRAZIL</span>
+            <span class="cart-v2-ship">FREE SHIPPING</span>
+          </div>
+          <div class="cart-v2-note">Bundle discounts are applied automatically.</div>
+          <a href="/checkout" class="cart-v2-btn primary">PROCEED TO CHECKOUT</a>
+          <div class="cart-v2-pay">
+            <span class="paylogo">VISA</span>
+            <span class="paylogo">MC</span>
+            <span class="paylogo">PIX</span>
+            <span class="paylogo">SHOP</span>
+            <span class="paylogo">APPLE</span>
+            <span class="paylogo">PAY</span>
+          </div>
+        </div>
+      {% endif %}
     </div>
   </div>
 </div>

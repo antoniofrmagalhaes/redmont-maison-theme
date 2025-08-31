@@ -1,7 +1,6 @@
 {{ 'header-v2.css' | asset_url | stylesheet_tag }}
 {{ 'cart-v2.css' | asset_url | stylesheet_tag }}
 <script src="{{ 'header-v2.js' | asset_url }}" defer></script>
-<script src="{{ 'cart-v2.js' | asset_url }}" defer></script>
 
 <div
   class="header-v2 {% unless section.settings.underline_menu_links %} no-ul-menu{% endunless %} {% unless section.settings.underline_col_titles %} no-ul-coltitle{% endunless %} {% unless section.settings.underline_col_items %} no-ul-colitem{% endunless %} {% if section.settings.opacity_anim_menu_links %} opacity-menu{% endif %} {% if section.settings.opacity_anim_col_titles %} opacity-coltitle{% endif %} {% if section.settings.opacity_anim_col_items %} opacity-colitem{% endif %} case-menu-{{ section.settings.case_menu_links }} case-coltitle-{{ section.settings.case_col_titles }} case-colitem-{{ section.settings.case_col_items }}"
@@ -63,8 +62,8 @@
   </div>
 
   {% render 'hv2-search', placeholder: section.settings.search_placeholder, hint: section.settings.search_hint %}
-  {% render 'cart-v2' %}
 </div>
+{% render 'cart-v2' %}
 <div class="hv2-overlay" id="hv2-overlay"></div>
 
 {% schema %}
