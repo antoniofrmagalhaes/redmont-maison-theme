@@ -1,5 +1,6 @@
-{% comment %}snippets/hv2-menu.liquid{% endcomment %}
+{% comment %}snippets/header-v2-menu.liquid{% endcomment %}
 <nav class="hv2-left" aria-label="Primary">
+  <div class="hv2-overlay" id="hv2-menu-overlay" aria-hidden="true"></div>
   {% if section.settings.menu != blank %}
     <ul class="hv2-menu" role="list">
       {% for top in section.settings.menu.links %}

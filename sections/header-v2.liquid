@@ -1,3 +1,4 @@
+{% comment %} /sections/header-v2.liquid {% endcomment %}
 {{ 'header-v2.css' | asset_url | stylesheet_tag }}
 {{ 'cart-v2.css' | asset_url | stylesheet_tag }}
 <script src="{{ 'header-v2.js' | asset_url }}" defer></script>
@@ -9,7 +10,7 @@
   data-search-url="{{ routes.search_url }}"
 >
   <div class="hv2-inner">
-    {% render 'hv2-menu' %}
+    {% render 'header-v2-menu' %}
 
     <div class="hv2-center">
       <a href="{{ routes.root_url }}" class="hv2-logo" aria-label="{{ shop.name }}">
@@ -63,8 +64,10 @@
 
   {% render 'hv2-search', placeholder: section.settings.search_placeholder, hint: section.settings.search_hint %}
 </div>
+
 {% render 'cart-v2' %}
-<div class="hv2-overlay" id="hv2-overlay"></div>
+
+{% comment %} <div class="hv2-overlay" id="hv2-overlay"></div> {% endcomment %}
 
 {% schema %}
 {
@@ -83,10 +86,8 @@
       "step": 10,
       "default": 160
     },
-
     { "type": "header", "content": "Estilos da navegação" },
     { "type": "link_list", "id": "menu", "label": "Menu principal", "default": "main-menu" },
-
     { "type": "header", "content": "Links de menu (topo)" },
     {
       "type": "checkbox",
@@ -126,7 +127,6 @@
       "label": "Animação de opacidade - Links de menu (topo)",
       "default": false
     },
-
     { "type": "header", "content": "Títulos das colunas" },
     {
       "type": "checkbox",
@@ -166,7 +166,6 @@
       "label": "Animação de opacidade - Títulos das colunas",
       "default": false
     },
-
     { "type": "header", "content": "Itens das colunas" },
     {
       "type": "checkbox",
@@ -206,7 +205,6 @@
       "label": "Animação de opacidade - Itens das colunas",
       "default": false
     },
-
     { "type": "header", "content": "Configuração da pesquisa" },
     {
       "type": "text",
